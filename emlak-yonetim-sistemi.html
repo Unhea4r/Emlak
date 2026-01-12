@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emlak Yönetim Sistemi - Final Version</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900">
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-xl w-96">
+            <h2 class="text-2xl font-bold text-center mb-6 text-gray-900 dark:text-white">Emlak Yönetim Sistemi</h2>
+            <form id="loginForm">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Ofis Kodu ⭐</label>
+                    <input type="text" id="officeCode" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="DM-2026" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">E-posta ⭐</label>
+                    <input type="email" id="email" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="admin@emlak.com" required>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Şifre ⭐</label>
+                    <input type="password" id="password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="w-full bg-primary-600 text-white py-2 px-4 rounded-md hover:bg-primary-700 transition duration-200">
+                    Giriş Yap
+                </button>
+            </form>
+            <div class="mt-4 text-sm text-gray-600 dark:text-gray-400">
+                <p><strong>Demo Hesapları:</strong></p>
+                <p><strong>Ofis Kodu:</strong> DM-2026</p>
+                <p>Admin: admin@emlak.com / admin123</p>
+                <p>Danışman: danisman@emlak.com / danisman123</p>
+            </div>
+        </div>
+    </div>
+    <!-- Main App -->
+    <div id="mainApp" class="hidden">
+        <!-- Header -->
+        <header class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+            <div class="flex items-center justify-between px-6 py-4">
+                <h1 class="text-xl font-semibold text-gray-900 dark:text-white">Emlak Yönetim Sistemi</h1>
+                <div class="flex items-center space-x-4">
+                    <button id="themeToggle" class="p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <span class="dark:hidden">🌙</span>
+                        <span class="hidden dark:inline">☀️</span>
+                    </button>
+                    <span id="userInfo" class="text-sm text-gray-600 dark:text-gray-300"></span>
+                    <button id="logoutBtn" class="text-sm text-red-600 hover:text-red-800">Çıkış</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex">
+            <!-- Sidebar -->
+            <nav class="w-64 bg-white dark:bg-gray-800 shadow-sm h-screen border-r border-gray-200 dark:border-gray-700">
+                <div class="p-4">
+                    <ul class="space-y-2">
+                        <li><a href="#" onclick="showSection('dashboard')" class="nav-link flex items-center p-3 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300">📊 Dashboard</a></li>
+                        <li><a href="#" onclick="showSection('listings')" class="nav-link flex items-center p-3 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300">📋 Tüm İlanlar</a></li>
+                        <li><a href="#" onclick="showSection('addProperty')" class="nav-link flex items-center p-3 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300">➕ Portföy Ekle</a></li>
+                        <li><a href="#" onclick="showSection('myListings')" class="nav-link flex items-center p-3 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300">👤 Benim İlanlarım</a></li>
+                        <li id="adminMenu" class="hidden"><a href="#" onclick="showSection('userManagement')" class="nav-link flex items-center p-3 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300">⚙️ Kullanıcı Yönetimi</a></li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="flex-1 p-6 bg-gray-50 dark:bg-gray-900">
+                <!-- Dashboard Section -->
+                <div id="dashboard" class="section">
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Dashboard</h2>
+                    
+                    <!-- Analytics Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-blue-100 dark:bg-blue-900">
+                                    <span class="text-2xl">🏠</span>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Toplam İlan</p>
+                                    <p class="text-2xl font-semibold text-gray-900 dark:text-white" id="totalListings">0</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-green-100 dark:bg-green-900">
+                                    <span class="text-2xl">✅</span>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Yetkili İlanlar</p>
+                                    <p class="text-2xl font-semibold text-gray-900 dark:text-white" id="authorizedListings">0</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-yellow-100 dark:bg-yellow-900">
+                                    <span class="text-2xl">🔒</span>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">El Altı İlanlar</p>
+                                    <p class="text-2xl font-semibold text-gray-900 dark:text-white" id="privateListings">0</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-purple-100 dark:bg-purple-900">
+                                    <span class="text-2xl">👤</span>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Benim İlanlarım</p>
+                                    <p class="text-2xl font-semibold text-gray-900 dark:text-white" id="myListingsCount">0</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+                        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Son Aktiviteler</h3>
+                        </div>
+                        <div class="p-6">
+                            <div class="space-y-4" id="recentActivity">
+                                <!-- Activity items will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Listings Section -->
+                <div id="listings" class="section hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Tüm İlanlar</h2>
+                        <div class="flex space-x-4">
+                            <input type="text" id="searchInput" placeholder="İlan ara..." class="px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                            <select id="typeFilter" class="px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                <option value="">Tüm Türler</option>
+                                <option value="daire">Daire</option>
+                                <option value="villa">Villa</option>
+                                <option value="arsa">Arsa</option>
+                                <option value="müstakil">Müstakil</option>
+                                <option value="dükkan">Dükkan</option>
+                                <option value="ofis">Ofis</option>
+                                <option value="fabrika">Fabrika</option>
+                                <option value="arazi">Arazi</option>
+                            </select>
+                            <button onclick="showMyListingsOnly()" class="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700">Benim İlanlarım</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+                        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                            <thead class="bg-gray-50 dark:bg-gray-700">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer" onclick="sortTable('title')">İlan Başlığı ↕</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer" onclick="sortTable('type')">Tür ↕</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Konum</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer" onclick="sortTable('price')">Fiyat ↕</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Durum</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Giren Kişi</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer" onclick="sortTable('date')">Tarih ↕</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody id="listingsTable" class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                <!-- Listings will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Add Property Section -->
+                <div id="addProperty" class="section hidden">
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Portföy Ekle</h2>
+                    
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                        <form id="propertyForm">
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İlan Türü ⭐</label>
+                                <select id="propertyType" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                    <option value="">Seçiniz</option>
+                                    <option value="arsa">Arsa</option>
+                                    <option value="daire">Daire</option>
+                                    <option value="villa">Villa</option>
+                                    <option value="müstakil">Müstakil</option>
+                                    <option value="dükkan">Dükkan</option>
+                                    <option value="ofis">Ofis</option>
+                                    <option value="fabrika">Fabrika</option>
+                                    <option value="arazi">Arazi</option>
+                                </select>
+                            </div>
+
+                            <div id="dynamicFields">
+                                <!-- Dynamic fields will be populated based on property type -->
+                            </div>
+
+                            <div class="flex justify-end space-x-4">
+                                <button type="button" onclick="showSection('dashboard')" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">İptal</button>
+                                <button type="submit" class="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700">Kaydet</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- My Listings Section -->
+                <div id="myListings" class="section hidden">
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Benim İlanlarım</h2>
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+                        <div class="p-6">
+                            <div id="myListingsContent">
+                                <!-- User's listings will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Management Section (Admin Only) -->
+                <div id="userManagement" class="section hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Kullanıcı Yönetimi</h2>
+                        <button onclick="showAddUserModal()" class="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700">Yeni Kullanıcı Ekle</button>
+                    </div>
+                    
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+                        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                            <thead class="bg-gray-50 dark:bg-gray-700">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Ad</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">E-posta</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Rol</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Durum</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTable" class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                <!-- Users will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <!-- Property Detail Modal -->
+    <div id="propertyModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-xl w-full max-w-2xl max-h-screen overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="modalTitle" class="text-xl font-bold text-gray-900 dark:text-white">İlan Detayları</h3>
+                <button onclick="closePropertyModal()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <span class="text-2xl">&times;</span>
+                </button>
+            </div>
+            <div id="modalContent" class="space-y-4">
+                <!-- Modal content will be populated by JavaScript -->
+            </div>
+            <div class="flex justify-end space-x-4 mt-6">
+                <button onclick="closePropertyModal()" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">Kapat</button>
+                <button id="editModalBtn" onclick="editFromModal()" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 hidden">Düzenle</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Property Modal -->
+    <div id="editPropertyModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-xl w-full max-w-4xl max-h-screen overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white">İlan Düzenle</h3>
+                <button onclick="closeEditModal()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <span class="text-2xl">&times;</span>
+                </button>
+            </div>
+            <form id="editPropertyForm">
+                <div id="editModalContent">
+                    <!-- Edit form content will be populated by JavaScript -->
+                </div>
+                <div class="flex justify-end space-x-4 mt-6">
+                    <button type="button" onclick="closeEditModal()" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">İptal</button>
+                    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let currentSort = { field: null, direction: 'asc' };
+        let properties = JSON.parse(localStorage.getItem('emlakProperties')) || [];
+
+        let users = [
+            { id: 1, name: 'Admin User', email: 'admin@emlak.com', role: 'admin', status: 'aktif' },
+            { id: 2, name: 'Ahmet Yılmaz', email: 'ahmet@emlak.com', role: 'danışman', status: 'aktif' },
+            { id: 3, name: 'Mehmet Demir', email: 'mehmet@emlak.com', role: 'danışman', status: 'aktif' },
+            { id: 4, name: 'Ayşe Kaya', email: 'ayse@emlak.com', role: 'danışman', status: 'pasif' }
+        ];
+
+        let recentActivities = JSON.parse(localStorage.getItem('emlakActivities')) || [];
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Theme toggle
+            document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+            
+            // Login form
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            
+            // Logout
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+            
+            // Property type change
+            document.getElementById('propertyType').addEventListener('change', updateDynamicFields);
+            
+            // Property form submit
+            document.getElementById('propertyForm').addEventListener('submit', handlePropertySubmit);
+            
+            // Search and filter
+            document.getElementById('searchInput').addEventListener('input', filterListings);
+            document.getElementById('typeFilter').addEventListener('change', filterListings);
+
+            // Edit form submission
+            document.getElementById('editPropertyForm').addEventListener('submit', handleEditSubmit);
+        });
+
+        // Save data to localStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('emlakProperties', JSON.stringify(properties));
+            localStorage.setItem('emlakActivities', JSON.stringify(recentActivities));
+        }
+        function handleLogin(e) {
+            e.preventDefault();
+            const officeCode = document.getElementById('officeCode').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // Simple demo authentication
+            if (officeCode === 'DM-2026') {
+                if (email === 'admin@emlak.com' && password === 'admin123') {
+                    currentUser = { email, role: 'admin', name: 'Admin User' };
+                    showMainApp();
+                } else if (email === 'danisman@emlak.com' && password === 'danisman123') {
+                    currentUser = { email, role: 'danışman', name: 'Danışman User' };
+                    showMainApp();
+                } else {
+                    alert('Geçersiz e-posta veya şifre!');
+                }
+            } else {
+                alert('Geçersiz ofis kodu!');
+            }
+        }
+
+        function showMainApp() {
+            document.getElementById('loginModal').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            document.getElementById('userInfo').textContent = `${currentUser.name} (${currentUser.role})`;
+            
+            // Show/hide admin menu
+            if (currentUser.role === 'admin') {
+                document.getElementById('adminMenu').classList.remove('hidden');
+            }
+            
+            // Update dashboard statistics
+            updateDashboardStats();
+            
+            // Show dashboard by default
+            showSection('dashboard');
+            populateListingsTable();
+            populateUsersTable();
+            populateRecentActivity();
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            document.getElementById('loginModal').classList.remove('hidden');
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('adminMenu').classList.add('hidden');
+        }
+
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName).classList.remove('hidden');
+            
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('bg-primary-100', 'text-primary-700');
+            });
+            
+            // Special handling for myListings section
+            if (sectionName === 'myListings') {
+                populateMyListings();
+            }
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        }
+
+        function updateDashboardStats() {
+            const totalListings = properties.length;
+            const authorizedListings = properties.filter(p => p.status === 'yetkili').length;
+            const privateListings = properties.filter(p => p.status === 'el_alti').length;
+            const myListings = properties.filter(p => p.owner === currentUser.name).length;
+
+            document.getElementById('totalListings').textContent = totalListings;
+            document.getElementById('authorizedListings').textContent = authorizedListings;
+            document.getElementById('privateListings').textContent = privateListings;
+            document.getElementById('myListingsCount').textContent = myListings;
+        }
+
+        function populateRecentActivity() {
+            const activityContainer = document.getElementById('recentActivity');
+            activityContainer.innerHTML = '';
+            
+            recentActivities.forEach(activity => {
+                const activityItem = document.createElement('div');
+                activityItem.className = 'flex items-center';
+                activityItem.innerHTML = `
+                    <span class="text-green-500">${activity.icon}</span>
+                    <span class="ml-3 text-sm text-gray-600 dark:text-gray-400">${activity.text}</span>
+                    <span class="ml-auto text-xs text-gray-400">${activity.time}</span>
+                `;
+                activityContainer.appendChild(activityItem);
+            });
+        }
+        function updateDynamicFields() {
+            const propertyType = document.getElementById('propertyType').value;
+            const dynamicFields = document.getElementById('dynamicFields');
+            
+            if (!propertyType) {
+                dynamicFields.innerHTML = '';
+                return;
+            }
+            
+            // Common fields for all property types
+            let fieldsHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İlan Başlığı ⭐</label>
+                        <input type="text" name="title" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Fiyat (TL) ⭐</label>
+                        <input type="number" name="price" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İl ⭐</label>
+                        <input type="text" name="city" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İlçe ⭐</label>
+                        <input type="text" name="district" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Mahalle ⭐</label>
+                        <input type="text" name="neighborhood" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                    </div>
+                </div>
+            `;
+
+            // Property type specific fields
+            switch(propertyType) {
+                case 'arsa':
+                    fieldsHTML += `
+                        <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg mb-6">
+                            <h4 class="text-lg font-medium text-blue-900 dark:text-blue-100 mb-4">🏞️ Arsa Bilgileri</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">m² ⭐</label>
+                                    <input type="number" name="area" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Ada/Parsel ⭐</label>
+                                    <input type="text" name="adaParsel" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İmar Durumu ⭐</label>
+                                    <select name="imarDurumu" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                        <option value="">Seçiniz</option>
+                                        <option value="imarlı">İmarlı</option>
+                                        <option value="imarsız">İmarsız</option>
+                                        <option value="tarla">Tarla</option>
+                                        <option value="zeytinlik">Zeytinlik</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Yetki Durumu ⭐</label>
+                                    <select name="yetkiDurumu" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                        <option value="">Seçiniz</option>
+                                        <option value="yetkili">Yetkili</option>
+                                        <option value="el_alti">El Altı</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Yol Cephe (m)</label>
+                                    <input type="number" name="yolCephe" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                                <div class="flex items-center mt-6">
+                                    <input type="checkbox" name="takas" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Takas Kabul Edilir</label>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'daire':
+                    fieldsHTML += `
+                        <div class="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg mb-6">
+                            <h4 class="text-lg font-medium text-green-900 dark:text-green-100 mb-4">🏠 Daire Bilgileri</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Oda Sayısı ⭐</label>
+                                    <select name="rooms" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                        <option value="">Seçiniz</option>
+                                        <option value="1+0">1+0</option>
+                                        <option value="1+1">1+1</option>
+                                        <option value="2+1">2+1</option>
+                                        <option value="3+1">3+1</option>
+                                        <option value="4+1">4+1</option>
+                                        <option value="5+1">5+1</option>
+                                        <option value="6+1">6+1</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">m² Net ⭐</label>
+                                    <input type="number" name="netArea" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">m² Brüt</label>
+                                    <input type="number" name="brutArea" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Kat</label>
+                                    <input type="number" name="floor" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Bina Yaşı</label>
+                                    <input type="number" name="buildingAge" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Banyo Sayısı</label>
+                                    <select name="bathrooms" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                        <option value="4+">4+</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Isıtma Türü</label>
+                                    <select name="heating" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="doğalgaz">Doğalgaz</option>
+                                        <option value="kombi">Kombi</option>
+                                        <option value="merkezi">Merkezi</option>
+                                        <option value="klima">Klima</option>
+                                        <option value="soba">Soba</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Aidat (TL)</label>
+                                    <input type="number" name="dues" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Eşya Durumu</label>
+                                    <select name="furnished" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="eşyalı">Eşyalı</option>
+                                        <option value="eşyasız">Eşyasız</option>
+                                        <option value="kısmen_eşyalı">Kısmen Eşyalı</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-6">
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="inSite" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Site İçinde</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="balcony" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Balkon</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="elevator" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Asansör</label>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'villa':
+                    fieldsHTML += `
+                        <div class="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-lg mb-6">
+                            <h4 class="text-lg font-medium text-purple-900 dark:text-purple-100 mb-4">🏡 Villa Bilgileri</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Oda Sayısı ⭐</label>
+                                    <select name="rooms" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                        <option value="">Seçiniz</option>
+                                        <option value="3+1">3+1</option>
+                                        <option value="4+1">4+1</option>
+                                        <option value="5+1">5+1</option>
+                                        <option value="6+1">6+1</option>
+                                        <option value="7+1">7+1</option>
+                                        <option value="8+1">8+1</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İç Alan m² ⭐</label>
+                                    <input type="number" name="indoorArea" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Bahçe m²</label>
+                                    <input type="number" name="gardenArea" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-6">
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="pool" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Havuz</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="furnished" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Eşyalı</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="seaView" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Deniz Manzarası</label>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'müstakil':
+                    fieldsHTML += `
+                        <div class="bg-orange-50 dark:bg-orange-900/20 p-4 rounded-lg mb-6">
+                            <h4 class="text-lg font-medium text-orange-900 dark:text-orange-100 mb-4">🏘️ Müstakil Ev Bilgileri</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Oda Sayısı ⭐</label>
+                                    <select name="rooms" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                        <option value="">Seçiniz</option>
+                                        <option value="2+1">2+1</option>
+                                        <option value="3+1">3+1</option>
+                                        <option value="4+1">4+1</option>
+                                        <option value="5+1">5+1</option>
+                                        <option value="6+1">6+1</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İç Alan m² ⭐</label>
+                                    <input type="number" name="indoorArea" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Bahçe m²</label>
+                                    <input type="number" name="gardenArea" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-6">
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="garage" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Garaj</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="terrace" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Teras</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="furnished" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Eşyalı</label>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'dükkan':
+                    fieldsHTML += `
+                        <div class="bg-red-50 dark:bg-red-900/20 p-4 rounded-lg mb-6">
+                            <h4 class="text-lg font-medium text-red-900 dark:text-red-100 mb-4">🏪 Dükkan Bilgileri</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">m² ⭐</label>
+                                    <input type="number" name="area" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Cephe (m)</label>
+                                    <input type="number" name="frontage" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Kat</label>
+                                    <select name="floor" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="bodrum">Bodrum</option>
+                                        <option value="zemin">Zemin</option>
+                                        <option value="1">1. Kat</option>
+                                        <option value="2">2. Kat</option>
+                                        <option value="3+">3+ Kat</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-6">
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="showcase" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Vitrin</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="corner" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Köşe Başı</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="parking" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Otopark</label>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'ofis':
+                    fieldsHTML += `
+                        <div class="bg-indigo-50 dark:bg-indigo-900/20 p-4 rounded-lg mb-6">
+                            <h4 class="text-lg font-medium text-indigo-900 dark:text-indigo-100 mb-4">🏢 Ofis Bilgileri</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">m² ⭐</label>
+                                    <input type="number" name="area" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Oda Sayısı</label>
+                                    <select name="rooms" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="1">1 Oda</option>
+                                        <option value="2">2 Oda</option>
+                                        <option value="3">3 Oda</option>
+                                        <option value="4">4 Oda</option>
+                                        <option value="5+">5+ Oda</option>
+                                        <option value="open">Açık Ofis</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Kat</label>
+                                    <input type="number" name="floor" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-6">
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="furnished" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Eşyalı</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="parking" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Otopark</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="elevator" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Asansör</label>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'fabrika':
+                    fieldsHTML += `
+                        <div class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg mb-6">
+                            <h4 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">🏭 Fabrika Bilgileri</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Kapalı Alan m² ⭐</label>
+                                    <input type="number" name="indoorArea" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Açık Alan m²</label>
+                                    <input type="number" name="outdoorArea" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Elektrik Gücü (kW)</label>
+                                    <input type="number" name="electricPower" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-6">
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="crane" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Vinç</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="loadingDock" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Yükleme Rampası</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="security" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Güvenlik</label>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'arazi':
+                    fieldsHTML += `
+                        <div class="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg mb-6">
+                            <h4 class="text-lg font-medium text-yellow-900 dark:text-yellow-100 mb-4">🌾 Arazi Bilgileri</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">m² ⭐</label>
+                                    <input type="number" name="area" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Arazi Türü ⭐</label>
+                                    <select name="landType" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                        <option value="">Seçiniz</option>
+                                        <option value="tarla">Tarla</option>
+                                        <option value="zeytinlik">Zeytinlik</option>
+                                        <option value="bağ">Bağ</option>
+                                        <option value="bahçe">Bahçe</option>
+                                        <option value="orman">Orman</option>
+                                        <option value="mera">Mera</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Su Durumu</label>
+                                    <select name="water" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="var">Su Var</option>
+                                        <option value="yok">Su Yok</option>
+                                        <option value="kuyu">Kuyu</option>
+                                        <option value="dere">Dere/Çay</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Yol Durumu</label>
+                                    <select name="road" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="asfalt">Asfalt</option>
+                                        <option value="stabilize">Stabilize</option>
+                                        <option value="toprak">Toprak</option>
+                                        <option value="parke">Parke</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-6">
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="takas" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Takas</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="buildingPermit" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Yapı İzni</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" name="organic" class="mr-2">
+                                    <label class="text-sm text-gray-700 dark:text-gray-300">Organik Sertifikalı</label>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                default:
+                    fieldsHTML = '';
+                    break;
+            }
+
+            // Add description field for all types
+            if (propertyType) {
+                // Add detailed fields
+                fieldsHTML += createDetailedPropertyForm(propertyType);
+                
+                fieldsHTML += `
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Açıklama ⭐</label>
+                        <textarea name="description" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="İlan hakkında detaylı açıklama..." required></textarea>
+                    </div>
+                `;
+            }
+
+            dynamicFields.innerHTML = fieldsHTML;
+        }
+        function handlePropertySubmit(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const propertyData = Object.fromEntries(formData);
+            
+            // Generate new listing number
+            const newId = `DM-2026-${String(properties.length + 1).padStart(3, '0')}`;
+            
+            // Create new property
+            const newProperty = {
+                id: newId,
+                title: propertyData.title,
+                type: document.getElementById('propertyType').value,
+                location: `${propertyData.city}/${propertyData.district}/${propertyData.neighborhood}`,
+                price: parseInt(propertyData.price),
+                status: propertyData.yetkiDurumu || 'yetkili',
+                owner: currentUser.name,
+                date: new Date().toISOString().split('T')[0],
+                description: propertyData.description || ''
+            };
+            
+            properties.push(newProperty);
+            
+            // Add to recent activities
+            recentActivities.unshift({
+                icon: '✅',
+                text: `Yeni ${newProperty.type} ilanı eklendi - ${newId}`,
+                time: 'Az önce'
+            });
+            
+            // Keep only last 5 activities
+            if (recentActivities.length > 5) {
+                recentActivities.pop();
+            }
+            
+            // Save to localStorage
+            saveToLocalStorage();
+            
+            alert(`Yeni ilan başarıyla eklendi! İlan No: ${newId}`);
+            
+            // Reset form and go back to dashboard
+            document.getElementById('propertyForm').reset();
+            document.getElementById('dynamicFields').innerHTML = '';
+            showSection('dashboard');
+            updateDashboardStats();
+            populateListingsTable();
+            populateRecentActivity();
+        }
+
+        function populateListingsTable() {
+            const tbody = document.getElementById('listingsTable');
+            tbody.innerHTML = '';
+            
+            if (properties.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                            <div class="flex flex-col items-center">
+                                <span class="text-4xl mb-2">📋</span>
+                                <p class="text-lg font-medium mb-1">Henüz hiç ilan bulunmuyor</p>
+                                <p class="text-sm">İlk ilanınızı eklemek için "Portföy Ekle" butonunu kullanın</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            properties.forEach(property => {
+                const canEdit = currentUser.role === 'admin' || property.owner === currentUser.name;
+                const row = `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">${property.title}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300 capitalize">${property.type}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">${property.location}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">${property.price.toLocaleString('tr-TR')} TL</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${property.status === 'yetkili' ? 'bg-green-100 text-green-800' : property.status === 'el_alti' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}">
+                                ${property.status === 'yetkili' ? 'Yetkili' : property.status === 'el_alti' ? 'El Altı' : 'Pasif'}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">${property.owner}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">${property.date}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            ${canEdit ? `<button onclick="editProperty('${property.id}')" class="text-indigo-600 hover:text-indigo-900 mr-1 text-xs px-2 py-1 border rounded">Düzenle</button>` : ''}
+                            <button onclick="viewProperty('${property.id}')" class="text-blue-600 hover:text-blue-900 mr-1 text-xs px-2 py-1 border rounded">Görüntüle</button>
+                            ${canEdit ? `<button onclick="togglePropertyStatus('${property.id}')" class="text-yellow-600 hover:text-yellow-900 mr-1 text-xs px-2 py-1 border rounded">${property.status === 'pasif' ? 'Aktif Yap' : 'Pasife Çek'}</button>` : ''}
+                            ${canEdit ? `<button onclick="deleteProperty('${property.id}')" class="text-red-600 hover:text-red-900 text-xs px-2 py-1 border rounded">Sil</button>` : ''}
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function populateUsersTable() {
+            const tbody = document.getElementById('usersTable');
+            tbody.innerHTML = '';
+            
+            users.forEach(user => {
+                const row = `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">${user.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">${user.email}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300 capitalize">${user.role}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${user.status === 'aktif' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                                ${user.status}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <button onclick="editUser(${user.id})" class="text-indigo-600 hover:text-indigo-900 mr-2 text-xs px-2 py-1 border rounded">Düzenle</button>
+                            <button onclick="toggleUserStatus(${user.id})" class="text-yellow-600 hover:text-yellow-900 mr-2 text-xs px-2 py-1 border rounded">
+                                ${user.status === 'aktif' ? 'Pasif Yap' : 'Aktif Yap'}
+                            </button>
+                            <button onclick="deleteUser(${user.id})" class="text-red-600 hover:text-red-900 text-xs px-2 py-1 border rounded">Sil</button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+        function filterListings() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const typeFilter = document.getElementById('typeFilter').value;
+            
+            const filteredProperties = properties.filter(property => {
+                const matchesSearch = property.title.toLowerCase().includes(searchTerm) ||
+                                    property.location.toLowerCase().includes(searchTerm) ||
+                                    property.owner.toLowerCase().includes(searchTerm) ||
+                                    property.id.toLowerCase().includes(searchTerm);
+                const matchesType = !typeFilter || property.type === typeFilter;
+                
+                return matchesSearch && matchesType;
+            });
+            
+            // Update table with filtered results
+            const tbody = document.getElementById('listingsTable');
+            tbody.innerHTML = '';
+            
+            filteredProperties.forEach(property => {
+                const canEdit = currentUser.role === 'admin' || property.owner === currentUser.name;
+                const row = `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">${property.title}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300 capitalize">${property.type}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">${property.location}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">${property.price.toLocaleString('tr-TR')} TL</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${property.status === 'yetkili' ? 'bg-green-100 text-green-800' : property.status === 'el_alti' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}">
+                                ${property.status === 'yetkili' ? 'Yetkili' : property.status === 'el_alti' ? 'El Altı' : 'Pasif'}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">${property.owner}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">${property.date}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            ${canEdit ? `<button onclick="editProperty('${property.id}')" class="text-indigo-600 hover:text-indigo-900 mr-1 text-xs px-2 py-1 border rounded">Düzenle</button>` : ''}
+                            <button onclick="viewProperty('${property.id}')" class="text-blue-600 hover:text-blue-900 mr-1 text-xs px-2 py-1 border rounded">Görüntüle</button>
+                            ${canEdit ? `<button onclick="togglePropertyStatus('${property.id}')" class="text-yellow-600 hover:text-yellow-900 mr-1 text-xs px-2 py-1 border rounded">${property.status === 'pasif' ? 'Aktif Yap' : 'Pasife Çek'}</button>` : ''}
+                            ${canEdit ? `<button onclick="deleteProperty('${property.id}')" class="text-red-600 hover:text-red-900 text-xs px-2 py-1 border rounded">Sil</button>` : ''}
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function sortTable(field) {
+            if (currentSort.field === field) {
+                currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSort.field = field;
+                currentSort.direction = 'asc';
+            }
+
+            properties.sort((a, b) => {
+                let aVal = a[field];
+                let bVal = b[field];
+                
+                if (field === 'price') {
+                    aVal = parseInt(aVal);
+                    bVal = parseInt(bVal);
+                } else if (field === 'date') {
+                    aVal = new Date(aVal);
+                    bVal = new Date(bVal);
+                } else {
+                    aVal = aVal.toString().toLowerCase();
+                    bVal = bVal.toString().toLowerCase();
+                }
+
+                if (currentSort.direction === 'asc') {
+                    return aVal > bVal ? 1 : -1;
+                } else {
+                    return aVal < bVal ? 1 : -1;
+                }
+            });
+
+            populateListingsTable();
+        }
+
+        function showMyListingsOnly() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('typeFilter').value = '';
+            
+            const myProperties = properties.filter(p => p.owner === currentUser.name);
+            const tbody = document.getElementById('listingsTable');
+            tbody.innerHTML = '';
+            
+            myProperties.forEach(property => {
+                const row = `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">${property.title}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300 capitalize">${property.type}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">${property.location}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">${property.price.toLocaleString('tr-TR')} TL</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${property.status === 'yetkili' ? 'bg-green-100 text-green-800' : property.status === 'el_alti' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}">
+                                ${property.status === 'yetkili' ? 'Yetkili' : property.status === 'el_alti' ? 'El Altı' : 'Pasif'}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">${property.owner}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">${property.date}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <button onclick="editProperty('${property.id}')" class="text-indigo-600 hover:text-indigo-900 mr-1 text-xs px-2 py-1 border rounded">Düzenle</button>
+                            <button onclick="viewProperty('${property.id}')" class="text-blue-600 hover:text-blue-900 mr-1 text-xs px-2 py-1 border rounded">Görüntüle</button>
+                            <button onclick="togglePropertyStatus('${property.id}')" class="text-yellow-600 hover:text-yellow-900 mr-1 text-xs px-2 py-1 border rounded">${property.status === 'pasif' ? 'Aktif Yap' : 'Pasife Çek'}</button>
+                            <button onclick="deleteProperty('${property.id}')" class="text-red-600 hover:text-red-900 text-xs px-2 py-1 border rounded">Sil</button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function populateMyListings() {
+            const myProperties = properties.filter(p => p.owner === currentUser.name);
+            const container = document.getElementById('myListingsContent');
+            
+            if (myProperties.length === 0) {
+                container.innerHTML = '<p class="text-gray-600 dark:text-gray-400">Henüz hiç ilanınız bulunmuyor.</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${myProperties.map(property => `
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                            <h4 class="font-semibold text-gray-900 dark:text-white mb-2">${property.title}</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">Tür: ${property.type}</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">Konum: ${property.location}</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">Fiyat: ${property.price.toLocaleString('tr-TR')} TL</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">Durum: ${property.status === 'yetkili' ? 'Yetkili' : property.status === 'el_alti' ? 'El Altı' : 'Pasif'}</p>
+                            <div class="flex flex-wrap gap-1">
+                                <button onclick="editProperty('${property.id}')" class="text-xs bg-indigo-600 text-white px-2 py-1 rounded hover:bg-indigo-700">Düzenle</button>
+                                <button onclick="viewProperty('${property.id}')" class="text-xs bg-blue-600 text-white px-2 py-1 rounded hover:bg-blue-700">Görüntüle</button>
+                                <button onclick="togglePropertyStatus('${property.id}')" class="text-xs bg-yellow-600 text-white px-2 py-1 rounded hover:bg-yellow-700">${property.status === 'pasif' ? 'Aktif' : 'Pasif'}</button>
+                                <button onclick="deleteProperty('${property.id}')" class="text-xs bg-red-600 text-white px-2 py-1 rounded hover:bg-red-700">Sil</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        // Property modal functions
+        let currentEditingProperty = null;
+
+        function viewProperty(propertyId) {
+            const property = properties.find(p => p.id === propertyId);
+            if (!property) return;
+
+            document.getElementById('modalTitle').textContent = `${property.title} - ${property.id}`;
+            
+            const modalContent = document.getElementById('modalContent');
+            modalContent.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">İlan Numarası</label>
+                        <p class="text-gray-900 dark:text-white font-semibold">${property.id}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">İlan Türü</label>
+                        <p class="text-gray-900 dark:text-white capitalize">${property.type}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Konum</label>
+                        <p class="text-gray-900 dark:text-white">${property.location}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Fiyat</label>
+                        <p class="text-gray-900 dark:text-white font-semibold">${property.price.toLocaleString('tr-TR')} TL</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Durum</label>
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${property.status === 'yetkili' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">
+                            ${property.status === 'yetkili' ? 'Yetkili' : 'El Altı'}
+                        </span>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">İlanı Giren</label>
+                        <p class="text-gray-900 dark:text-white">${property.owner}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Tarih</label>
+                        <p class="text-gray-900 dark:text-white">${property.date}</p>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Açıklama</label>
+                    <p class="text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-700 p-3 rounded-md">
+                        ${property.description || 'Açıklama bulunmuyor.'}
+                    </p>
+                </div>
+            `;
+
+            // Show edit button if user can edit
+            const canEdit = currentUser.role === 'admin' || property.owner === currentUser.name;
+            const editBtn = document.getElementById('editModalBtn');
+            if (canEdit) {
+                editBtn.classList.remove('hidden');
+                currentEditingProperty = property;
+            } else {
+                editBtn.classList.add('hidden');
+            }
+
+            document.getElementById('propertyModal').classList.remove('hidden');
+        }
+
+        function editProperty(propertyId) {
+            const property = properties.find(p => p.id === propertyId);
+            if (!property) return;
+
+            currentEditingProperty = property;
+            
+            const editModalContent = document.getElementById('editModalContent');
+            editModalContent.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İlan Başlığı ⭐</label>
+                        <input type="text" name="title" value="${property.title}" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Fiyat (TL) ⭐</label>
+                        <input type="number" name="price" value="${property.price}" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İl ⭐</label>
+                        <input type="text" name="city" value="${property.location.split('/')[0]}" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İlçe ⭐</label>
+                        <input type="text" name="district" value="${property.location.split('/')[1]}" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Mahalle ⭐</label>
+                        <input type="text" name="neighborhood" value="${property.location.split('/')[2]}" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İlan Türü</label>
+                        <select name="type" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" disabled>
+                            <option value="${property.type}" selected>${property.type}</option>
+                        </select>
+                        <p class="text-xs text-gray-500 mt-1">İlan türü değiştirilemez</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Durum</label>
+                        <select name="status" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                            <option value="yetkili" ${property.status === 'yetkili' ? 'selected' : ''}>Yetkili</option>
+                            <option value="el_alti" ${property.status === 'el_alti' ? 'selected' : ''}>El Altı</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Açıklama</label>
+                    <textarea name="description" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="İlan hakkında detaylı açıklama...">${property.description || ''}</textarea>
+                </div>
+            `;
+
+            document.getElementById('editPropertyModal').classList.remove('hidden');
+        }
+
+        function editFromModal() {
+            closePropertyModal();
+            editProperty(currentEditingProperty.id);
+        }
+
+        function closePropertyModal() {
+            document.getElementById('propertyModal').classList.add('hidden');
+            currentEditingProperty = null;
+        }
+
+        function closeEditModal() {
+            document.getElementById('editPropertyModal').classList.add('hidden');
+            currentEditingProperty = null;
+        }
+
+        function handleEditSubmit(e) {
+            e.preventDefault();
+            
+            if (!currentEditingProperty) return;
+
+            const formData = new FormData(e.target);
+            const updatedData = Object.fromEntries(formData);
+            
+            // Find and update the property
+            const propertyIndex = properties.findIndex(p => p.id === currentEditingProperty.id);
+            if (propertyIndex !== -1) {
+                properties[propertyIndex] = {
+                    ...properties[propertyIndex],
+                    title: updatedData.title,
+                    price: parseInt(updatedData.price),
+                    location: `${updatedData.city}/${updatedData.district}/${updatedData.neighborhood}`,
+                    status: updatedData.status,
+                    description: updatedData.description,
+                    date: new Date().toISOString().split('T')[0] // Update date
+                };
+                
+                // Add to recent activities
+                recentActivities.unshift({
+                    icon: '📝',
+                    text: `İlan güncellendi - ${currentEditingProperty.id}`,
+                    time: 'Az önce'
+                });
+                
+                // Keep only last 5 activities
+                if (recentActivities.length > 5) {
+                    recentActivities.pop();
+                }
+                
+                // Save to localStorage
+                saveToLocalStorage();
+                
+                alert('İlan başarıyla güncellendi!');
+                closeEditModal();
+                updateDashboardStats();
+                populateListingsTable();
+                populateRecentActivity();
+                filterListings(); // Refresh the current view
+            }
+        }
+
+        // User management functions
+        function showAddUserModal() {
+            const userName = prompt('Kullanıcı adı:');
+            const userEmail = prompt('E-posta:');
+            const userRole = prompt('Rol (admin/danışman):');
+            
+            if (userName && userEmail && (userRole === 'admin' || userRole === 'danışman')) {
+                const newUser = {
+                    id: users.length + 1,
+                    name: userName,
+                    email: userEmail,
+                    role: userRole,
+                    status: 'aktif'
+                };
+                
+                users.push(newUser);
+                populateUsersTable();
+                alert('Yeni kullanıcı başarıyla eklendi!');
+            } else {
+                alert('Geçersiz bilgiler!');
+            }
+        }
+
+        function toggleUserStatus(userId) {
+            const user = users.find(u => u.id === userId);
+            if (user) {
+                user.status = user.status === 'aktif' ? 'pasif' : 'aktif';
+                populateUsersTable();
+                alert(`Kullanıcı durumu ${user.status} olarak güncellendi.`);
+            }
+        }
+
+        function deleteUser(userId) {
+            if (confirm('Bu kullanıcıyı silmek istediğinizden emin misiniz?')) {
+                const userIndex = users.findIndex(u => u.id === userId);
+                if (userIndex !== -1) {
+                    users.splice(userIndex, 1);
+                    populateUsersTable();
+                    alert('Kullanıcı başarıyla silindi.');
+                }
+            }
+        }
+
+        // Initialize theme from localStorage
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+
+        // Property management functions
+        function togglePropertyStatus(propertyId) {
+            const property = properties.find(p => p.id === propertyId);
+            if (property) {
+                if (property.status === 'pasif') {
+                    property.status = 'yetkili';
+                } else {
+                    property.status = 'pasif';
+                }
+                
+                // Add to recent activities
+                recentActivities.unshift({
+                    icon: property.status === 'pasif' ? '⏸️' : '▶️',
+                    text: `İlan ${property.status === 'pasif' ? 'pasife çekildi' : 'aktif yapıldı'} - ${propertyId}`,
+                    time: 'Az önce'
+                });
+                
+                // Keep only last 5 activities
+                if (recentActivities.length > 5) {
+                    recentActivities.pop();
+                }
+                
+                // Save to localStorage
+                saveToLocalStorage();
+                
+                updateDashboardStats();
+                populateListingsTable();
+                populateRecentActivity();
+                filterListings();
+                alert(`İlan ${property.status === 'pasif' ? 'pasife çekildi' : 'aktif yapıldı'}!`);
+            }
+        }
+
+        function deleteProperty(propertyId) {
+            const property = properties.find(p => p.id === propertyId);
+            if (!property) {
+                alert('İlan bulunamadı!');
+                return;
+            }
+
+            // Check permissions: Admin can delete all, users can only delete their own
+            const canDelete = currentUser.role === 'admin' || property.owner === currentUser.name;
+            
+            if (!canDelete) {
+                alert('Bu ilanı silme yetkiniz yok! Sadece kendi ilanlarınızı silebilirsiniz.');
+                return;
+            }
+
+            if (confirm('Bu ilanı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!')) {
+                const propertyIndex = properties.findIndex(p => p.id === propertyId);
+                if (propertyIndex !== -1) {
+                    properties.splice(propertyIndex, 1);
+                    
+                    // Add to recent activities
+                    recentActivities.unshift({
+                        icon: '🗑️',
+                        text: `İlan silindi - ${propertyId} (${currentUser.name})`,
+                        time: 'Az önce'
+                    });
+                    
+                    // Keep only last 5 activities
+                    if (recentActivities.length > 5) {
+                        recentActivities.pop();
+                    }
+                    
+                    // Save to localStorage
+                    saveToLocalStorage();
+                    
+                    updateDashboardStats();
+                    populateListingsTable();
+                    populateRecentActivity();
+                    filterListings();
+                    alert('İlan başarıyla silindi!');
+                }
+            }
+        }
+
+        // Enhanced user management functions
+        function editUser(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+
+            const newName = prompt('Yeni kullanıcı adı:', user.name);
+            const newEmail = prompt('Yeni e-posta:', user.email);
+            const newRole = prompt('Yeni rol (admin/danışman):', user.role);
+            
+            if (newName && newEmail && (newRole === 'admin' || newRole === 'danışman')) {
+                user.name = newName;
+                user.email = newEmail;
+                user.role = newRole;
+                
+                populateUsersTable();
+                alert('Kullanıcı bilgileri başarıyla güncellendi!');
+            } else if (newName || newEmail || newRole) {
+                alert('Geçersiz bilgiler girdiniz!');
+            }
+        }
+
+        // Activity cleanup function
+        function cleanupOldActivities() {
+            const now = new Date();
+            recentActivities = recentActivities.filter(activity => {
+                // Keep activities from last 7 days
+                if (activity.time === 'Az önce') return true;
+                
+                const activityTime = parseActivityTime(activity.time);
+                if (!activityTime) return true;
+                
+                const diffDays = Math.floor((now - activityTime) / (1000 * 60 * 60 * 24));
+                return diffDays <= 7;
+            });
+            
+            populateRecentActivity();
+        }
+
+        function parseActivityTime(timeStr) {
+            const now = new Date();
+            if (timeStr.includes('saat önce')) {
+                const hours = parseInt(timeStr.match(/(\d+)/)[1]);
+                return new Date(now.getTime() - (hours * 60 * 60 * 1000));
+            } else if (timeStr.includes('gün önce')) {
+                const days = parseInt(timeStr.match(/(\d+)/)[1]);
+                return new Date(now.getTime() - (days * 24 * 60 * 60 * 1000));
+            }
+            return null;
+        }
+
+        // Auto cleanup activities every hour
+        setInterval(cleanupOldActivities, 60 * 60 * 1000);
+
+        // Enhanced property form with more detailed fields
+        function createDetailedPropertyForm(propertyType) {
+            let detailedFields = '';
+            
+            // Property type specific detailed fields
+            switch(propertyType) {
+                case 'arsa':
+                    detailedFields += `
+                        <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg mb-6">
+                            <h4 class="text-lg font-medium text-blue-900 dark:text-blue-100 mb-4">📋 Arsa Detaylı Bilgileri</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Yapım Yılı (İmar Tarihi)</label>
+                                    <input type="number" name="buildYear" min="1900" max="2030" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tapu Durumu ⭐</label>
+                                    <select name="deedStatus" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                        <option value="">Seçiniz</option>
+                                        <option value="müstakil_tapu">Müstakil Tapu</option>
+                                        <option value="arsa_payı">Arsa Payı</option>
+                                        <option value="hisseli">Hisseli Tapu</option>
+                                        <option value="kat_karşılığı">Kat Karşılığı</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Krediye Uygunluk</label>
+                                    <select name="loanEligible" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="evet">Krediye Uygun</option>
+                                        <option value="hayır">Krediye Uygun Değil</option>
+                                        <option value="kısmi">Kısmi Uygun</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Elektrik Durumu</label>
+                                    <select name="electricity" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="var">Elektrik Var</option>
+                                        <option value="yok">Elektrik Yok</option>
+                                        <option value="yakın">Yakında Var</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Su Durumu</label>
+                                    <select name="water" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="var">Su Var</option>
+                                        <option value="yok">Su Yok</option>
+                                        <option value="kuyu">Kuyu Var</option>
+                                        <option value="yakın">Yakında Var</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İletişim Telefonu ⭐</label>
+                                    <input type="tel" name="contactPhone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="0555 123 45 67" required>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Mülk Sahibi Adı</label>
+                                    <input type="text" name="ownerName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Yol Genişliği (m)</label>
+                                    <input type="number" name="roadWidth" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Arsa Özel Notları</label>
+                                <textarea name="specialNotes" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="İmar planı, komşu durumu, gelecek projeler..."></textarea>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'daire':
+                    detailedFields += `
+                        <div class="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg mb-6">
+                            <h4 class="text-lg font-medium text-green-900 dark:text-green-100 mb-4">📋 Daire Detaylı Bilgileri</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Yapım Yılı ⭐</label>
+                                    <input type="number" name="buildYear" min="1900" max="2030" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tapu Durumu ⭐</label>
+                                    <select name="deedStatus" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                        <option value="">Seçiniz</option>
+                                        <option value="kat_mülkiyeti">Kat Mülkiyeti</option>
+                                        <option value="kat_irtifakı">Kat İrtifakı</option>
+                                        <option value="arsa_payı">Arsa Payı</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Krediye Uygunluk</label>
+                                    <select name="loanEligible" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="evet">Krediye Uygun</option>
+                                        <option value="hayır">Krediye Uygun Değil</option>
+                                        <option value="kısmi">Kısmi Uygun</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Cephe Yönü</label>
+                                    <select name="facing" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="kuzey">Kuzey</option>
+                                        <option value="güney">Güney</option>
+                                        <option value="doğu">Doğu</option>
+                                        <option value="batı">Batı</option>
+                                        <option value="güneydoğu">Güneydoğu</option>
+                                        <option value="güneybatı">Güneybatı</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İletişim Telefonu ⭐</label>
+                                    <input type="tel" name="contactPhone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="0555 123 45 67" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Mülk Sahibi Adı</label>
+                                    <input type="text" name="ownerName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Takasa Uygunluk</label>
+                                    <select name="exchangeEligible" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="evet">Takas Kabul</option>
+                                        <option value="hayır">Takas Yok</option>
+                                        <option value="görüşülür">Görüşülür</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Kiracı Durumu</label>
+                                    <select name="tenantStatus" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="boş">Boş</option>
+                                        <option value="kiracılı">Kiracılı</option>
+                                        <option value="mülk_sahibi">Mülk Sahibi Oturuyor</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Daire Özel Notları</label>
+                                <textarea name="specialNotes" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="Manzara, komşu durumu, tadilat gereksinimi..."></textarea>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'villa':
+                    detailedFields += `
+                        <div class="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-lg mb-6">
+                            <h4 class="text-lg font-medium text-purple-900 dark:text-purple-100 mb-4">📋 Villa Detaylı Bilgileri</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Yapım Yılı ⭐</label>
+                                    <input type="number" name="buildYear" min="1900" max="2030" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tapu Durumu ⭐</label>
+                                    <select name="deedStatus" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                        <option value="">Seçiniz</option>
+                                        <option value="müstakil_tapu">Müstakil Tapu</option>
+                                        <option value="kat_mülkiyeti">Kat Mülkiyeti</option>
+                                        <option value="arsa_payı">Arsa Payı</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Krediye Uygunluk</label>
+                                    <select name="loanEligible" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="evet">Krediye Uygun</option>
+                                        <option value="hayır">Krediye Uygun Değil</option>
+                                        <option value="kısmi">Kısmi Uygun</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Villa Tipi</label>
+                                    <select name="villaType" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="müstakil">Müstakil Villa</option>
+                                        <option value="ikiz">İkiz Villa</option>
+                                        <option value="triplex">Triplex</option>
+                                        <option value="dublex">Dublex</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İletişim Telefonu ⭐</label>
+                                    <input type="tel" name="contactPhone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="0555 123 45 67" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Mülk Sahibi Adı</label>
+                                    <input type="text" name="ownerName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Güvenlik Sistemi</label>
+                                    <select name="security" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="var">Güvenlik Var</option>
+                                        <option value="yok">Güvenlik Yok</option>
+                                        <option value="kamera">Sadece Kamera</option>
+                                        <option value="alarm">Alarm Sistemi</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Takasa Uygunluk</label>
+                                    <select name="exchangeEligible" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="evet">Takas Kabul</option>
+                                        <option value="hayır">Takas Yok</option>
+                                        <option value="görüşülür">Görüşülür</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Villa Özel Notları</label>
+                                <textarea name="specialNotes" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="Manzara, peyzaj, özel özellikler..."></textarea>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'müstakil':
+                    detailedFields += `
+                        <div class="bg-orange-50 dark:bg-orange-900/20 p-4 rounded-lg mb-6">
+                            <h4 class="text-lg font-medium text-orange-900 dark:text-orange-100 mb-4">📋 Müstakil Ev Detaylı Bilgileri</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Yapım Yılı ⭐</label>
+                                    <input type="number" name="buildYear" min="1900" max="2030" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tapu Durumu ⭐</label>
+                                    <select name="deedStatus" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                        <option value="">Seçiniz</option>
+                                        <option value="müstakil_tapu">Müstakil Tapu</option>
+                                        <option value="arsa_payı">Arsa Payı</option>
+                                        <option value="hisseli">Hisseli Tapu</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Krediye Uygunluk</label>
+                                    <select name="loanEligible" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="evet">Krediye Uygun</option>
+                                        <option value="hayır">Krediye Uygun Değil</option>
+                                        <option value="kısmi">Kısmi Uygun</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Ev Tipi</label>
+                                    <select name="houseType" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="tek_katlı">Tek Katlı</option>
+                                        <option value="iki_katlı">İki Katlı</option>
+                                        <option value="üç_katlı">Üç Katlı</option>
+                                        <option value="çok_katlı">Çok Katlı</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İletişim Telefonu ⭐</label>
+                                    <input type="tel" name="contactPhone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="0555 123 45 67" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Mülk Sahibi Adı</label>
+                                    <input type="text" name="ownerName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Takasa Uygunluk</label>
+                                    <select name="exchangeEligible" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="evet">Takas Kabul</option>
+                                        <option value="hayır">Takas Yok</option>
+                                        <option value="görüşülür">Görüşülür</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Isıtma Sistemi</label>
+                                    <select name="heatingSystem" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="doğalgaz">Doğalgaz</option>
+                                        <option value="kalorifer">Kalorifer</option>
+                                        <option value="soba">Soba</option>
+                                        <option value="klima">Klima</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Müstakil Ev Özel Notları</label>
+                                <textarea name="specialNotes" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="Bahçe durumu, komşu ilişkileri, tadilat gereksinimi..."></textarea>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'dükkan':
+                    detailedFields += `
+                        <div class="bg-red-50 dark:bg-red-900/20 p-4 rounded-lg mb-6">
+                            <h4 class="text-lg font-medium text-red-900 dark:text-red-100 mb-4">📋 Dükkan Detaylı Bilgileri</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Yapım Yılı</label>
+                                    <input type="number" name="buildYear" min="1900" max="2030" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tapu Durumu ⭐</label>
+                                    <select name="deedStatus" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                        <option value="">Seçiniz</option>
+                                        <option value="kat_mülkiyeti">Kat Mülkiyeti</option>
+                                        <option value="kat_irtifakı">Kat İrtifakı</option>
+                                        <option value="müstakil_tapu">Müstakil Tapu</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Krediye Uygunluk</label>
+                                    <select name="loanEligible" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="evet">Krediye Uygun</option>
+                                        <option value="hayır">Krediye Uygun Değil</option>
+                                        <option value="kısmi">Kısmi Uygun</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İş Yeri Türü</label>
+                                    <select name="businessType" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="market">Market/Bakkal</option>
+                                        <option value="restoran">Restoran/Cafe</option>
+                                        <option value="kuaför">Kuaför/Berber</option>
+                                        <option value="eczane">Eczane</option>
+                                        <option value="giyim">Giyim Mağazası</option>
+                                        <option value="diğer">Diğer</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İletişim Telefonu ⭐</label>
+                                    <input type="tel" name="contactPhone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="0555 123 45 67" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Mülk Sahibi Adı</label>
+                                    <input type="text" name="ownerName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Kiracı Durumu</label>
+                                    <select name="tenantStatus" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="boş">Boş</option>
+                                        <option value="kiracılı">Kiracılı</option>
+                                        <option value="mülk_sahibi">Mülk Sahibi İşletiyor</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Takasa Uygunluk</label>
+                                    <select name="exchangeEligible" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="evet">Takas Kabul</option>
+                                        <option value="hayır">Takas Yok</option>
+                                        <option value="görüşülür">Görüşülür</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Dükkan Özel Notları</label>
+                                <textarea name="specialNotes" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="Müşteri potansiyeli, ruhsat durumu, devren satış..."></textarea>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'ofis':
+                    detailedFields += `
+                        <div class="bg-indigo-50 dark:bg-indigo-900/20 p-4 rounded-lg mb-6">
+                            <h4 class="text-lg font-medium text-indigo-900 dark:text-indigo-100 mb-4">📋 Ofis Detaylı Bilgileri</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Yapım Yılı</label>
+                                    <input type="number" name="buildYear" min="1900" max="2030" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tapu Durumu ⭐</label>
+                                    <select name="deedStatus" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                        <option value="">Seçiniz</option>
+                                        <option value="kat_mülkiyeti">Kat Mülkiyeti</option>
+                                        <option value="kat_irtifakı">Kat İrtifakı</option>
+                                        <option value="müstakil_tapu">Müstakil Tapu</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Krediye Uygunluk</label>
+                                    <select name="loanEligible" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="evet">Krediye Uygun</option>
+                                        <option value="hayır">Krediye Uygun Değil</option>
+                                        <option value="kısmi">Kısmi Uygun</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Ofis Sınıfı</label>
+                                    <select name="officeClass" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="a_plus">A+ Sınıf</option>
+                                        <option value="a">A Sınıf</option>
+                                        <option value="b">B Sınıf</option>
+                                        <option value="c">C Sınıf</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İletişim Telefonu ⭐</label>
+                                    <input type="tel" name="contactPhone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="0555 123 45 67" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Mülk Sahibi Adı</label>
+                                    <input type="text" name="ownerName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Kiracı Durumu</label>
+                                    <select name="tenantStatus" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="boş">Boş</option>
+                                        <option value="kiracılı">Kiracılı</option>
+                                        <option value="mülk_sahibi">Mülk Sahibi Kullanıyor</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Takasa Uygunluk</label>
+                                    <select name="exchangeEligible" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="evet">Takas Kabul</option>
+                                        <option value="hayır">Takas Yok</option>
+                                        <option value="görüşülür">Görüşülür</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Ofis Özel Notları</label>
+                                <textarea name="specialNotes" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="Ulaşım imkanları, çevre işletmeler, teknolojik altyapı..."></textarea>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'fabrika':
+                    detailedFields += `
+                        <div class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg mb-6">
+                            <h4 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">📋 Fabrika Detaylı Bilgileri</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Yapım Yılı</label>
+                                    <input type="number" name="buildYear" min="1900" max="2030" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tapu Durumu ⭐</label>
+                                    <select name="deedStatus" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                        <option value="">Seçiniz</option>
+                                        <option value="müstakil_tapu">Müstakil Tapu</option>
+                                        <option value="arsa_payı">Arsa Payı</option>
+                                        <option value="kat_mülkiyeti">Kat Mülkiyeti</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Krediye Uygunluk</label>
+                                    <select name="loanEligible" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="evet">Krediye Uygun</option>
+                                        <option value="hayır">Krediye Uygun Değil</option>
+                                        <option value="kısmi">Kısmi Uygun</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Fabrika Türü</label>
+                                    <select name="factoryType" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="tekstil">Tekstil</option>
+                                        <option value="gıda">Gıda</option>
+                                        <option value="otomotiv">Otomotiv</option>
+                                        <option value="kimya">Kimya</option>
+                                        <option value="metal">Metal İşleme</option>
+                                        <option value="diğer">Diğer</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İletişim Telefonu ⭐</label>
+                                    <input type="tel" name="contactPhone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="0555 123 45 67" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Mülk Sahibi Adı</label>
+                                    <input type="text" name="ownerName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Çevre İzni</label>
+                                    <select name="environmentalPermit" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="var">Çevre İzni Var</option>
+                                        <option value="yok">Çevre İzni Yok</option>
+                                        <option value="başvuru">Başvuru Aşamasında</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Takasa Uygunluk</label>
+                                    <select name="exchangeEligible" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="evet">Takas Kabul</option>
+                                        <option value="hayır">Takas Yok</option>
+                                        <option value="görüşülür">Görüşülür</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Fabrika Özel Notları</label>
+                                <textarea name="specialNotes" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="Üretim kapasitesi, makine durumu, ruhsat bilgileri..."></textarea>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'arazi':
+                    detailedFields += `
+                        <div class="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg mb-6">
+                            <h4 class="text-lg font-medium text-yellow-900 dark:text-yellow-100 mb-4">📋 Arazi Detaylı Bilgileri</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tapu Tarihi</label>
+                                    <input type="number" name="buildYear" min="1900" max="2030" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tapu Durumu ⭐</label>
+                                    <select name="deedStatus" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" required>
+                                        <option value="">Seçiniz</option>
+                                        <option value="müstakil_tapu">Müstakil Tapu</option>
+                                        <option value="arsa_payı">Arsa Payı</option>
+                                        <option value="hisseli">Hisseli Tapu</option>
+                                        <option value="miras">Miras Tapu</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Krediye Uygunluk</label>
+                                    <select name="loanEligible" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="evet">Krediye Uygun</option>
+                                        <option value="hayır">Krediye Uygun Değil</option>
+                                        <option value="kısmi">Kısmi Uygun</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Sulama Sistemi</label>
+                                    <select name="irrigation" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="damla">Damla Sulama</option>
+                                        <option value="yağmurlama">Yağmurlama</option>
+                                        <option value="kanal">Kanal Sulaması</option>
+                                        <option value="yok">Sulama Yok</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İletişim Telefonu ⭐</label>
+                                    <input type="tel" name="contactPhone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="0555 123 45 67" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Mülk Sahibi Adı</label>
+                                    <input type="text" name="ownerName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Takasa Uygunluk</label>
+                                    <select name="exchangeEligible" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="evet">Takas Kabul</option>
+                                        <option value="hayır">Takas Yok</option>
+                                        <option value="görüşülür">Görüşülür</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Ürün Durumu</label>
+                                    <select name="cropStatus" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <option value="">Seçiniz</option>
+                                        <option value="ekili">Ekili</option>
+                                        <option value="boş">Boş</option>
+                                        <option value="ağaçlık">Ağaçlık</option>
+                                        <option value="meyve">Meyve Bahçesi</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Arazi Özel Notları</label>
+                                <textarea name="specialNotes" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="Toprak kalitesi, ürün geçmişi, gelecek planları..."></textarea>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                default:
+                    detailedFields = '';
+                    break;
+            }
+            
+            return detailedFields;
+        }
+    </script>
+</body>
+</html>
